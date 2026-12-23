@@ -1,0 +1,346 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>somebody's Math Challenge</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #eef3ff;
+      text-align: center;
+      padding: 30px 15px;
+    }
+
+    .game {
+      background: white;
+      max-width: 480px;
+      margin: auto;
+      padding: 30px 20px;
+      border-radius: 20px;
+      box-shadow: 0 4px 20px #ccd3e0;
+    }
+
+    h1 {
+      color: #3156a3;
+    }
+
+    select, input, button {
+      font-size: 18px;
+      padding: 12px;
+      margin: 8px;
+      border-radius: 8px;
+    }
+
+    input {
+      width: 160px;
+      border: 2px solid #ccd3e0;
+    }
+
+    button {
+      background: #3156a3;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #203d7b;
+    }
+
+    button:disabled {
+      background: #999;
+      cursor: not-allowed;
+    }
+
+    #question {
+      font-size: 38px;
+      font-weight: bold;
+      margin: 25px;
+      color: #203d7b;
+    }
+
+    #feedback {
+      min-height: 35px;
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    .stats {
+      background: #eef3ff;
+      padding: 12px;
+      border-radius: 12px;
+      margin: 15px 0;
+    }
+
+    .stats p {
+      margin: 8px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="game">
+
+  <h1>🚀 somebody's Math Challenge</h1>
+  <p>Think fast. Solve smart. Level up!</p>
+
+  <label for="level">Choose difficulty:</label>
+  <br>
+
+  <select id="level">
+    <option value="easy">Easy</option>
+    <option value="medium">Medium</option>
+    <option value="hard">Hard</option>
+  </select>
+
+  <div id="question">Ready?</div>
+
+  <input
+    id="answer"
+    type="number"
+    placeholder="Your answer"
+  >
+
+  <br>
+
+  <button id="check">Check Answer</button>
+  <button id="next">Next Question</button>
+
+  <p id="feedback">Click Start Game to begin!</p>
+
+  <div class="stats">
+    <p>⭐ Score: <span id="score">0</span></p>
+    <p>Question: <span id="count">0</span> / 10</p>
+  </div>
+
+  <button id="restart">Start / Restart Game</button>
+
+</div>
+
+<script>
+
+// GAME VARIABLES
+
+let correctAnswer = 0;
+let score = 0;
+let count = 0;
+let answered = false;
+let gameStarted = false;
+const totalQuestions = 10;
+
+
+// CREATE A NEW QUESTION
+
+function makeQuestion() {
+
+  if (count >= totalQuestions) {
+    finishGame();
+    return;
+  }
+
+  answered = false;
+
+  const level = document.getElementById("level").value;
+
+  let max = 10;
+
+  if (level === "medium") {
+    max = 50;
+  }
+
+  if (level === "hard") {
+    max = 100;
+  }
+
+  let a = Math.floor(Math.random() * max) + 1;
+  let b = Math.floor(Math.random() * max) + 1;
+
+  const operation = Math.floor(Math.random() * 3);
+
+  if (operation === 0) {
+
+    correctAnswer = a + b;
+
+    document.getElementById("question").textContent =
+      a + " + " + b + " = ?";
+
+  } else if (operation === 1) {
+
+    if (a < b) {
+      [a, b] = [b, a];
+    }
+
+    correctAnswer = a - b;
+
+    document.getElementById("question").textContent =
+      a + " - " + b + " = ?";
+
+  } else {
+
+    a = Math.floor(Math.random() * 12) + 1;
+    b = Math.floor(Math.random() * 12) + 1;
+
+    correctAnswer = a * b;
+
+    document.getElementById("question").textContent =
+      a + " × " + b + " = ?";
+  }
+
+  document.getElementById("answer").value = "";
+
+  document.getElementById("feedback").textContent =
+    "Good luck! 🍀";
+
+  document.getElementById("count").textContent = count + 1;
+
+  document.getElementById("answer").disabled = false;
+  document.getElementById("check").disabled = false;
+  document.getElementById("next").disabled = false;
+
+  document.getElementById("answer").focus();
+}
+
+
+// CHECK THE ANSWER
+
+function checkAnswer() {
+
+  if (!gameStarted || answered || count === 0) {
+    return;
+  }
+
+  const input = document.getElementById("answer");
+
+  if (input.value.trim() === "") {
+
+    document.getElementById("feedback").textContent =
+      "Please enter an answer!";
+
+    return;
+  }
+
+  const userAnswer = Number(input.value);
+
+  answered = true;
+
+  if (userAnswer === correctAnswer) {
+
+    score = score + 1;
+
+    document.getElementById("feedback").textContent =
+      "🎉 CORRECT! Great job! +1 point";
+
+  } else {
+
+    document.getElementById("feedback").textContent =
+      "❌ Not quite! The correct answer is " + correctAnswer;
+
+  }
+
+  document.getElementById("score").textContent = score;
+
+  document.getElementById("check").disabled = true;
+}
+
+
+// MOVE TO THE NEXT QUESTION
+
+function nextQuestion() {
+
+  if (!gameStarted) {
+    return;
+  }
+
+  if (!answered) {
+
+    document.getElementById("feedback").textContent =
+      "Please answer this question first!";
+
+    return;
+  }
+
+  count = count + 1;
+
+  if (count >= totalQuestions) {
+    finishGame();
+  } else {
+    makeQuestion();
+  }
+}
+
+
+// FINISH THE GAME
+
+function finishGame() {
+
+  gameStarted = false;
+
+  document.getElementById("question").textContent =
+    "🏆 Challenge Complete!";
+
+  document.getElementById("feedback").textContent =
+    "Amazing work! Your final score is " + score + " / 10";
+
+  document.getElementById("answer").disabled = true;
+  document.getElementById("check").disabled = true;
+  document.getElementById("next").disabled = true;
+}
+
+
+// RESTART THE GAME
+
+function restartGame() {
+
+  score = 0;
+  count = 0;
+  answered = false;
+  gameStarted = true;
+
+  document.getElementById("score").textContent = "0";
+
+  count = 1;
+
+  makeQuestion();
+}
+
+
+// CONNECT BUTTONS TO FUNCTIONS
+
+document.getElementById("check").addEventListener(
+  "click",
+  checkAnswer
+);
+
+document.getElementById("next").addEventListener(
+  "click",
+  nextQuestion
+);
+
+document.getElementById("restart").addEventListener(
+  "click",
+  restartGame
+);
+
+document.getElementById("answer").addEventListener(
+  "keydown",
+  function(event) {
+    if (event.key === "Enter") {
+      checkAnswer();
+    }
+  }
+);
+
+
+// START THE GAME AUTOMATICALLY
+
+restartGame();
+
+</script>
+
+</body>
+</html>
